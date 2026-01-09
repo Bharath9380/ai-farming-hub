@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartFarm AI Hub</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <div id="loader-wrapper">
+        <div class="loader-content">
+            <div class="logo-animation">🌱</div>
+            <h1 class="loader-title">SmartFarm <span>AI</span></h1>
+            <p class="loader-tagline">Cultivating the Future</p>
+            <div class="loading-track">
+                <div class="loading-fill"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container" id="main-content">
+        
+        <header class="modern-header">
+            <div class="logo-container">
+                <span class="main-emoji">🌱</span>
+                <div class="brand-text">
+                    <h1 class="glasp-title">SmartFarm <span>AI</span></h1>
+                    <div class="badge-row">
+                        <span class="status-dot"></span>
+                        <p class="subtitle">Real-time Agricultural Intelligence</p>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="card upload-card">
+    <div class="card-header">
+        <h3>🔍 Leaf Disease Scanner</h3>
+    </div>
+    <div class="upload-controls">
+        <label for="leaf_image" class="upload-btn">
+            <span>📷 Scan Leaf</span>
+            <input type="file" id="leaf_image" accept="image/*">
+        </label>
+        <p id="upload-status" class="upload-hint">Ready to scan...</p>
+    </div>
+</div>
+
+        <div class="dashboard-grid">
+            <div class="card">
+                <span class="icon">🌾</span>
+                <div class="card-info">
+                    <label>Soil Moisture</label>
+                    <p>{{ soil }}%</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <span class="icon">🌡️</span>
+                <div class="card-info">
+                    <label>Temperature</label>
+                    <p>{{ temperature }}°C</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <span class="icon">💧</span>
+                <div class="card-info">
+                    <label>Humidity</label>
+                    <p>{{ humidity }}%</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <span class="icon">🚰</span>
+                <div class="card-info">
+                    <label>Irrigation</label>
+                    <p class="{{ 'on' if irrigation == 'ON' else 'off' }}">{{ irrigation }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="insight-section">
+            <div class="card wide-card">
+                <div class="card-header">
+                    <h3>📝 AI Advisory & Treatment</h3>
+                </div>
+                <p class="advice-text">{{ advice }}</p>
+            </div>
+
+            <div class="card wide-card disease-card">
+                <div class="card-header">
+                    <h3>🦠 Disease Analysis</h3>
+                </div>
+                <div class="disease-badge">{{ disease }}</div>
+                <div class="confidence-bar">
+                    <div class="progress" style="width: {{ confidence }}%"></div>
+                </div>
+                <small>Confidence Score: {{ confidence }}%</small>
+            </div>
+        </div>
+
+        <div class="link-box">
+            <a href="/history" class="btn-primary">📊 View Analytics History</a>
+        </div>
+    </div>
+
+    <script>
+        // Transition from Loader to Dashboard
+        window.addEventListener("load", function() {
+            const loader = document.getElementById("loader-wrapper");
+            const content = document.getElementById("main-content");
+            
+            setTimeout(() => {
+                loader.classList.add("fade-out");
+                content.classList.add("show-content");
+                
+                setTimeout(() => {
+                    loader.style.display = "none";
+                }, 800);
+            }, 5000); // 5 Seconds Loading
+        });
+
+        // AJAX Leaf Scanning (No Page Reload)
+        document.getElementById('leaf_image').addEventListener('change', function() {
+            const file = this.files[0];
+            if (!file) return;
+
+            const statusText = document.getElementById('upload-status');
+            statusText.innerText = "Analyzing leaf...";
+
+            const formData = new FormData();
+            formData.append('leaf_image', file);
+
+            fetch('/analyze_leaf', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                if (!response.ok) throw new Error('Network error');
+                return response.json();
+            })
+            .then(data => {
+                // Update UI elements dynamically
+                document.querySelector('.disease-badge').innerText = data.disease;
+                document.querySelector('.progress').style.width = data.confidence + '%';
+                document.querySelector('.advice-text').innerText = data.advice;
+                document.querySelector('.disease-card small').innerText = `Confidence: ${data.confidence}%`;
+                
+                statusText.innerText = "Analysis complete!";
+                setTimeout(() => { statusText.innerText = "Ready to scan..."; }, 3000);
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                statusText.innerText = "Error processing scan.";
+            });
+        });
+    </script>
+    <script>
+document.getElementById('leaf_image').addEventListener('change', function() {
+    const file = this.files[0];
+    if (!file) return;
+
+    const statusText = document.getElementById('upload-status');
+    statusText.innerText = "Analyzing leaf...";
+
+    const formData = new FormData();
+    formData.append('leaf_image', file);
+
+    // This sends the photo to Python without refreshing the page
+    fetch('/analyze_leaf', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        // This updates the dashboard boxes with the results
+        document.querySelector('.disease-badge').innerText = data.disease;
+        document.querySelector('.progress').style.width = data.confidence + '%';
+        document.querySelector('.advice-text').innerText = data.advice;
+        statusText.innerText = "Analysis complete!";
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        statusText.innerText = "Error processing scan.";
+    });
+});
+</script>
+<script>
+// This function triggers as soon as you select an image
+document.getElementById('leaf_image').addEventListener('change', function() {
+    const file = this.files[0];
+    if (!file) return;
+
+    // Update status text so the user knows it is working
+    const statusText = document.getElementById('upload-status');
+    statusText.innerText = "🔍 AI is analyzing the leaf...";
+
+    // Prepare the image to be sent
+    const formData = new FormData();
+    formData.append('leaf_image', file);
+
+    // Communicate with the Python server (/analyze_leaf)
+    fetch('/analyze_leaf', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        // Update the 'Disease Analysis' box
+        document.querySelector('.disease-badge').innerText = data.disease;
+        
+        // Update the confidence progress bar
+        document.querySelector('.progress').style.width = data.confidence + '%';
+        
+        // Update the 'AI Advisory' box with the treatment
+        document.querySelector('.advice-text').innerText = data.advice;
+        
+        statusText.innerText = "✅ Analysis complete!";
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        statusText.innerText = "❌ Error processing scan. Try again.";
+    });
+});
+</script>
+
+</body>
+</html>

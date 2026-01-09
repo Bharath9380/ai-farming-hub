@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sensor Data History</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="history-page">
+    <div class="full-page-container">
+        <header class="history-header">
+            <h1>Sensor Data History</h1>
+            <p class="subtitle">Real-time Agricultural Intelligence Log</p>
+        </header>
+
+        <div class="table-responsive">
+            <table class="modern-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Soil %</th>
+                        <th>Temp °C</th>
+                        <th>Hum %</th>
+                        <th>Irrigation</th>
+                        <th>Disease</th>
+                        <th>Confidence</th>
+                        <th>Timestamp</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in rows %}
+                    <tr>
+                        <td>{{ r[0] }}</td>
+                        <td>{{ r[1] }}%</td>
+                        <td>{{ r[2] }}°C</td>
+                        <td>{{ r[3] }}%</td>
+                        <td><span class="status-pill {{ r[4]|lower }}">{{ r[4] }}</span></td>
+                        <td>{{ r[5] }}</td>
+                        <td>{{ r[6] }}%</td>
+                        <td class="timestamp">{{ r[7] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="footer-actions">
+            <a href="/" class="btn-secondary">⬅ Back to Dashboard</a>
+        </div>
+    </div>
+</body>
+</html>
